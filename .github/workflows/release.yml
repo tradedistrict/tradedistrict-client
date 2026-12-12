@@ -23,6 +23,9 @@ jobs:
           NAME="TradeDistrict-${VERSION}-windows-amd64.exe"
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=${VERSION}" -o "$NAME" .
           sha256sum "$NAME" | cut -d' ' -f1 > "$NAME.sha256"
+          # Fixed-name copy so /releases/latest/download/TradeDistrict-windows-amd64.exe always points at the newest build.
+          cp "$NAME" TradeDistrict-windows-amd64.exe
+          sha256sum TradeDistrict-windows-amd64.exe | cut -d' ' -f1 > TradeDistrict-windows-amd64.exe.sha256
           echo "NAME=$NAME" >> "$GITHUB_ENV"
       - name: Publish
         shell: bash
@@ -30,5 +33,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA="$(cat "$NAME.sha256")"
-          gh release create "$GITHUB_REF_NAME" "$NAME" "$NAME.sha256" --title "$GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" "$NAME" "$NAME.sha256" TradeDistrict-windows-amd64.exe TradeDistrict-windows-amd64.exe.sha256 --title "$GITHUB_REF_NAME" \
             --notes "SHA-256: \`$SHA\`"
