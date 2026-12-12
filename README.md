@@ -18,7 +18,7 @@ It is open source so you can see exactly what runs on your PC.
 - It does not collect analytics or install itself to start with Windows.
 
 ## Install
-Download the latest `TradeDistrict-<version>-windows-amd64.exe` from [Releases](../../releases/latest)
+Download the latest `TradeDistrict-windows-amd64.exe` (older versions keep their version in the name) from [Releases](../../releases/latest)
 (also linked from <https://tradedistrict.app/download>). Step-by-step help: [docs/INSTALL.md](docs/INSTALL.md). Check its SHA-256 against the value in the release notes:
 
 ```powershell
