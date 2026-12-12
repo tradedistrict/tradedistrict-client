@@ -18,8 +18,8 @@ It is open source so you can see exactly what runs on your PC.
 - It does not collect analytics or install itself to start with Windows.
 
 ## Install
-Download the latest `TradeDistrict-<version>-windows-amd64.exe` from [Releases](../../releases) or
-from <https://tradedistrict.app/download>. Check its SHA-256 against the value in the release notes:
+Download the latest `TradeDistrict-<version>-windows-amd64.exe` from [Releases](../../releases/latest)
+(also linked from <https://tradedistrict.app/download>). Step-by-step help: [docs/INSTALL.md](docs/INSTALL.md). Check its SHA-256 against the value in the release notes:
 
 ```powershell
 Get-FileHash .\TradeDistrict-*-windows-amd64.exe -Algorithm SHA256
@@ -28,6 +28,12 @@ Get-FileHash .\TradeDistrict-*-windows-amd64.exe -Algorithm SHA256
 Release builds are produced by GitHub Actions from the tagged source (see `.github/workflows/release.yml`),
 so the file you download is built from the code in this repository. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)
 for how signing works.
+
+## Documentation
+- [Install and first run](docs/INSTALL.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [How it works and what it touches](docs/HOW_IT_WORKS.md)
+- [Code signing policy](CODE_SIGNING_POLICY.md)
 
 ## Build
 Needs Go 1.26 or newer.
