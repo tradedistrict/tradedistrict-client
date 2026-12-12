@@ -1,0 +1,34 @@
+# Build the Windows exe from a version tag (e.g. v0.1.0), publish it with its SHA-256 as a GitHub release.
+# Code signing (SignPath) is added here once the project is approved; see CODE_SIGNING_POLICY.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Build
+        shell: bash
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          [ "v$VERSION" = "${GITHUB_REF_NAME}" ] || { echo "tag ${GITHUB_REF_NAME} does not match VERSION $VERSION"; exit 1; }
+          NAME="TradeDistrict-${VERSION}-windows-amd64.exe"
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=${VERSION}" -o "$NAME" .
+          sha256sum "$NAME" | cut -d' ' -f1 > "$NAME.sha256"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="$(cat "$NAME.sha256")"
+          gh release create "$GITHUB_REF_NAME" "$NAME" "$NAME.sha256" --title "$GITHUB_REF_NAME" \
+            --notes "SHA-256: \`$SHA\`"

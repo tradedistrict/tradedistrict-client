@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade District settings</title>
+<style>
+  :root { --bg:#0b1422; --panel:#13203a; --line:#25365a; --text:#e8ecf4; --muted:#9aa7bf; --gold:#e0b44c; --bad:#ef7d7d; --good:#7fd19b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; color:var(--gold); }
+  h2 { font-size:15px; margin:0 0 12px; color:var(--gold); }
+  p.sub { margin:0 0 20px; color:var(--muted); }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  label:first-of-type { margin-top:0; }
+  .hint { color:var(--muted); font-size:13px; margin-top:4px; }
+  input[type=text], select { width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; }
+  .row { display:flex; gap:8px; }
+  .row input { flex:1; min-width:0; }
+  .check { display:flex; gap:8px; align-items:center; font-weight:600; margin-top:14px; }
+  button { padding:8px 14px; border-radius:6px; border:1px solid var(--gold); background:var(--gold); color:#1a1405; font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--gold); }
+  .actions { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .msg { padding:10px 12px; border-radius:6px; margin-bottom:16px; }
+  .ok { background:rgba(127,209,155,.12); border:1px solid var(--good); }
+  .err { background:rgba(239,125,125,.12); border:1px solid var(--bad); }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; }
+  dt { color:var(--muted); }
+  dd { margin:0; overflow-wrap:anywhere; }
+  .bad { color:var(--bad); } .good { color:var(--good); }
+  code { font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trade District</h1>
+  <p class="sub">Keeps the Trade District addon and its prices up to date. Version {{.Version}}.</p>
+
+  {{if .Notice}}<div class="msg ok">{{.Notice}}</div>{{end}}
+  {{if .Error}}<div class="msg err">{{.Error}}</div>{{end}}
+
+  <section>
+    <h2>Status</h2>
+    <dl>
+      <dt>Prices</dt><dd class="{{if .Status.PriceError}}bad{{end}}">{{.Summary}}</dd>
+      {{if not .Status.LastChange.IsZero}}<dt>New data</dt><dd>{{.Status.LastChange.Format "Jan 2, 3:04 PM"}}</dd>{{end}}
+      <dt>Addon</dt><dd>{{if .Status.AddonError}}<span class="bad">Update failed: {{.Status.AddonError}}</span>{{else if .Status.AddonMessage}}{{.Status.AddonMessage}}{{else if .Cfg.InstalledAddonVersion}}Version {{.Cfg.InstalledAddonVersion}}{{else}}Not installed yet{{end}}</dd>
+      <dt>WoW folder</dt><dd>{{if .WowOK}}<span class="good">Found</span>{{else}}<span class="bad">{{.WowProblem}}</span>{{end}}</dd>
+      {{if .Status.ClientOutdated}}<dt>Client</dt><dd class="bad">A newer client is needed for the latest data; download it from tradedistrict.app.</dd>{{end}}
+      <dt>Log file</dt><dd><code>{{.LogPath}}</code></dd>
+    </dl>
+    <form method="post" action="/sync" class="actions">
+      <input type="hidden" name="key" value="{{.Key}}">
+      <button type="submit" class="ghost">Sync now</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Settings</h2>
+    <form method="post" action="/save">
+      <input type="hidden" name="key" value="{{.Key}}">
+      <label for="wowDir">WoW folder</label>
+      <div class="row">
+        <input type="text" id="wowDir" name="wowDir" value="{{.FormWowDir}}" placeholder="C:\Program Files (x86)\World of Warcraft\_forever_">
+        <button type="submit" class="ghost" formaction="/detect">Find it for me</button>
+      </div>
+      <div class="hint">The <code>_forever_</code> folder inside World of Warcraft. The client only writes to <code>Interface\AddOns\TradeDistrict</code> and <code>Interface\AddOns\TradeDistrict_Data</code>.</div>
+
+      <label for="house">Auction house</label>
+      <select id="house" name="house">
+        {{range .Houses}}<option value="{{.ID}}" {{if eq .ID $.Cfg.House}}selected{{end}} {{if not .Available}}disabled{{end}}>{{.Label}}{{if not .Available}} (no data yet){{end}}</option>{{end}}
+      </select>
+      {{if not .HousesLive}}<div class="hint">Could not load the list of auction houses from the site; showing the default.</div>{{end}}
+
+      <label for="interval">Sync every</label>
+      <select id="interval" name="interval">
+        {{range .Intervals}}<option value="{{.Min}}" {{if eq .Min $.Cfg.IntervalMinutes}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+      <div class="hint">Prices on the site update hourly.</div>
+
+      <label class="check"><input type="checkbox" name="autoUpdate" {{if .Cfg.AutoUpdateAddon}}checked{{end}}> Install addon updates automatically</label>
+
+      <div class="actions"><button type="submit">Save</button></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>
