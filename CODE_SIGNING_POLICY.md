@@ -6,7 +6,7 @@ the [SignPath Foundation](https://signpath.org). Until then, releases are unsign
 unknown publisher; verify the SHA-256 shown in the release notes instead.
 
 ## Roles
-- **Author, reviewer and approver:** [@chrisnuval](https://github.com/chrisnuval), who owns the repository and approves every release.
+- **Author, reviewer and approver:** [@hannibalxc](https://github.com/hannibalxc), who owns the repository and approves every release.
 
 ## Rules
 - Only binaries built by the release workflow from this repository's source are submitted for signing.
