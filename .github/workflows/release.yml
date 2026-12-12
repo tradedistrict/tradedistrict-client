@@ -1,5 +1,5 @@
 # Build the Windows exe from a version tag (e.g. v0.1.0), publish it with its SHA-256 as a GitHub release.
-# Code signing (SignPath) is added here once the project is approved; see CODE_SIGNING_POLICY.md.
+# Code signing (SignPath) may be added here later; see CODE_SIGNING_POLICY.md.
 name: Release
 on:
   push:
